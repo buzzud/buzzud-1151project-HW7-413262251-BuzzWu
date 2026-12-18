@@ -5,9 +5,7 @@ public class CoinController : MonoBehaviour
     public int coinValue = 10;
     public float fallSpeed = 4f;
     public float destroyY = -6f;
-
-    // ¸I¼²§P©w¶ZÂ÷
-    public float hitDistance = 0.6f;
+    public float hitDistance = 0.8f;
 
     private GameObject player;
 
@@ -18,11 +16,15 @@ public class CoinController : MonoBehaviour
 
     void Update()
     {
-        // ª÷¹ô©¹¤U±¼¸¨
+        // éŠæˆ²çµæŸå¾Œåœæ­¢
+        if (Time.timeScale == 0f)
+            return;
+
+        // ç¡¬å¹£å‘ä¸‹æ‰è½
         transform.position +=
             Vector3.down * fallSpeed * Time.deltaTime;
 
-        // ±¼¥Xµe­±«á§R°£
+        // è¶…å‡ºç•«é¢å¾ŒéŠ·æ¯€
         if (transform.position.y < destroyY)
         {
             Destroy(gameObject);
@@ -32,14 +34,13 @@ public class CoinController : MonoBehaviour
         if (player == null)
             return;
 
-        // ¨ú±oª÷¹ô»P¤Hª«ªº XY ®y¼Ğ
+        // è¨ˆç®—ç¡¬å¹£èˆ‡è§’è‰²ä¹‹é–“çš„è·é›¢
         Vector2 p1 = transform.position;
         Vector2 p2 = player.transform.position;
 
-        // ­pºâ¨â­Óª«¥ó¤§¶¡ªº¶ZÂ÷
         float distance = Vector2.Distance(p1, p2);
 
-        // §PÂ_¬O§_±µ¨ìª÷¹ô
+        // ç¢°æ’åµæ¸¬
         if (distance < hitDistance)
         {
             PlayerController pc =
@@ -47,10 +48,15 @@ public class CoinController : MonoBehaviour
 
             if (pc != null)
             {
+                // å¢åŠ é‡‘é¡
                 pc.AddMoney(coinValue);
-            }
 
-            Destroy(gameObject);
+                // é¡¯ç¤ºæµ®å‹•é‡‘é¡ç‰¹æ•ˆ
+                CoinPopup.Show(transform.position, coinValue);
+
+                // éŠ·æ¯€ç¡¬å¹£
+                Destroy(gameObject);
+            }
         }
     }
 }
