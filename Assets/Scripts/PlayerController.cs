@@ -10,16 +10,18 @@ public class PlayerController : MonoBehaviour
     public float xLimit = 8f;
 
     private GameDirector director;
+    private Quaternion facingRight;
 
     void Start()
     {
-        director =
-            FindFirstObjectByType<GameDirector>();
+        director = FindFirstObjectByType<GameDirector>();
+
+        // è¨˜éŒ„è§’è‰²åŸæœ¬æœå³çš„è§’åº¦
+        facingRight = transform.rotation;
     }
 
     void Update()
     {
-        // ¹CÀ¸µ²§ô«á¸T¤î²¾°Ê
         if (director != null && director.gameOver)
             return;
 
@@ -30,45 +32,45 @@ public class PlayerController : MonoBehaviour
         {
             if (Keyboard.current.leftArrowKey.isPressed ||
                 Keyboard.current.aKey.isPressed)
-            {
                 move = -1f;
-            }
 
             if (Keyboard.current.rightArrowKey.isPressed ||
                 Keyboard.current.dKey.isPressed)
-            {
                 move = 1f;
-            }
         }
 #else
         if (Input.GetKey(KeyCode.LeftArrow) ||
             Input.GetKey(KeyCode.A))
-        {
             move = -1f;
-        }
 
         if (Input.GetKey(KeyCode.RightArrow) ||
             Input.GetKey(KeyCode.D))
-        {
             move = 1f;
-        }
 #endif
 
+        // æ ¹æ“šç§»å‹•æ–¹å‘è½‰å‘
+        if (move < 0)
+        {
+            transform.rotation =
+                Quaternion.Euler(0, 180, 0) * facingRight;
+        }
+        else if (move > 0)
+        {
+            transform.rotation = facingRight;
+        }
+
+        // è§’è‰²ç§»å‹•
         Vector3 pos = transform.position;
 
         pos.x += move * moveSpeed * Time.deltaTime;
-
         pos.x = Mathf.Clamp(pos.x, -xLimit, xLimit);
 
         transform.position = pos;
     }
 
-    // ±µ¨ìª÷¹ô«á³qª¾¹CÀ¸¾Éºt
     public void AddMoney(int amount)
     {
         if (director != null)
-        {
             director.AddMoney(amount);
-        }
     }
 }
